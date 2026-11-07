@@ -1,0 +1,236 @@
+{% extends "tka-cookie-monster/_layouts/cp" %}
+{% import "_includes/forms" as forms %}
+
+{% set fullPageForm = true %}
+
+{% block actionButton %}
+  <button type="submit" class="btn submit">{{ 'Save Registry'|t('tka-cookie-monster') }}</button>
+{% endblock %}
+
+{% block mainContent %}
+  <input type="hidden" name="action" value="tka-cookie-monster/cp/save-registry">
+  {{ redirectInput('tka-cookie-monster/registry') }}
+
+  <div class="cm-cp-card">
+    <div class="flex justify-between items-center" style="margin-bottom: 12px;">
+      <div>
+        <h2 style="margin-bottom: 4px;">{{ '1. Consent Categories'|t('tka-cookie-monster') }}</h2>
+        <p class="light" style="margin: 0;">{{ 'Define global consent categories, Google Consent Mode v2 signal mappings, and localized titles/descriptions.'|t('tka-cookie-monster') }}</p>
+      </div>
+      <button type="button" class="btn" id="cm-add-category-btn">+ {{ 'Add Category'|t('tka-cookie-monster') }}</button>
+    </div>
+
+    <div id="cm-categories-container">
+      {% for i, cat in categories %}
+        <div class="cm-cp-card" style="background: #f8fafc; margin-bottom: 14px;" data-category-row>
+          <div class="flex flex-nowrap items-center" style="gap: 16px;">
+            <div style="width: 180px;">
+              {{ forms.textField({
+                label: 'Handle'|t('tka-cookie-monster'),
+                name: "categories[#{i}][handle]",
+                value: cat.handle,
+                readonly: cat.handle == 'necessary',
+                required: true,
+              }) }}
+            </div>
+            <div style="flex: 1;">
+              {{ forms.textField({
+                label: 'Google Consent Mode v2 Signals (comma-separated)'|t('tka-cookie-monster'),
+                name: "categories[#{i}][gcmSignals]",
+                value: (cat.gcmSignals ?? [])|join(', '),
+                placeholder: 'analytics_storage, ad_storage, ad_user_data, ad_personalization',
+              }) }}
+            </div>
+            <div>
+              {{ forms.lightswitchField({
+                label: 'Required (Locked)'|t('tka-cookie-monster'),
+                name: "categories[#{i}][required]",
+                on: cat.required ?? false,
+                disabled: cat.handle == 'necessary',
+              }) }}
+            </div>
+            <div>
+              {{ forms.lightswitchField({
+                label: 'Default On (Opt-Out Regions)'|t('tka-cookie-monster'),
+                name: "categories[#{i}][defaultEnabled]",
+                on: cat.defaultEnabled ?? false,
+              }) }}
+            </div>
+          </div>
+
+          <details style="margin-top: 10px;" {{ loop.first ? 'open' : '' }}>
+            <summary style="cursor: pointer; font-weight: 600; color: #2563eb;">
+              {{ 'Translations'|t('tka-cookie-monster') }} ({{ languages|keys|join(', ')|upper }})
+            </summary>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 12px;">
+              {% for langCode, langLabel in languages %}
+                {% set tr = cat.translations[langCode] ?? {} %}
+                <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 12px;">
+                  <strong>{{ langLabel }} ({{ langCode }})</strong>
+                  {{ forms.textField({
+                    label: 'Name'|t('tka-cookie-monster'),
+                    name: "categories[#{i}][translations][#{langCode}][name]",
+                    value: tr.name ?? '',
+                  }) }}
+                  {{ forms.textareaField({
+                    label: 'Description'|t('tka-cookie-monster'),
+                    name: "categories[#{i}][translations][#{langCode}][description]",
+                    value: tr.description ?? '',
+                    rows: 2,
+                  }) }}
+                </div>
+              {% endfor %}
+            </div>
+          </details>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="cm-cp-card">
+    <div class="flex justify-between items-center" style="margin-bottom: 12px;">
+      <div>
+        <h2 style="margin-bottom: 4px;">{{ '2. Services & Cookies Registry'|t('tka-cookie-monster') }}</h2>
+        <p class="light" style="margin: 0;">{{ 'Manage individual cookies and third-party services, wildcard cookie names for automatic deletion on revoke, and URL patterns for automatic script blocking.'|t('tka-cookie-monster') }}</p>
+      </div>
+      <button type="button" class="btn" id="cm-add-service-btn">+ {{ 'Add Service / Cookie'|t('tka-cookie-monster') }}</button>
+    </div>
+
+    <div id="cm-services-container">
+      {% for j, svc in services %}
+        <div class="cm-cp-card" style="background: #f8fafc; margin-bottom: 14px;" data-service-row>
+          <div class="flex flex-nowrap" style="gap: 12px; flex-wrap: wrap;">
+            <div style="width: 170px;">
+              {{ forms.textField({
+                label: 'Service Handle'|t('tka-cookie-monster'),
+                name: "services[#{j}][handle]",
+                value: svc.handle,
+                required: true,
+              }) }}
+            </div>
+            <div style="width: 160px;">
+              {{ forms.selectField({
+                label: 'Category'|t('tka-cookie-monster'),
+                name: "services[#{j}][category]",
+                value: svc.category,
+                options: categories|map(c => { label: c.handle, value: c.handle }),
+              }) }}
+            </div>
+            <div style="flex: 1; min-width: 200px;">
+              {{ forms.textField({
+                label: 'Provider Name'|t('tka-cookie-monster'),
+                name: "services[#{j}][provider]",
+                value: svc.provider ?? '',
+              }) }}
+            </div>
+            <div style="width: 180px;">
+              {{ forms.textField({
+                label: 'Storage Duration'|t('tka-cookie-monster'),
+                name: "services[#{j}][duration]",
+                value: svc.duration ?? '',
+                placeholder: 'e.g. 2 years / Session',
+              }) }}
+            </div>
+          </div>
+
+          <div class="flex flex-nowrap" style="gap: 12px; margin-top: 8px; flex-wrap: wrap;">
+            <div style="flex: 1;">
+              {{ forms.textField({
+                label: 'Cookie Names / Wildcards (comma-separated)'|t('tka-cookie-monster'),
+                name: "services[#{j}][cookieNames]",
+                value: (svc.cookieNames ?? [])|join(', '),
+                placeholder: '_ga, _ga_*, _gid',
+              }) }}
+            </div>
+            <div style="flex: 1;">
+              {{ forms.textField({
+                label: 'Auto-Block Script URL Patterns (comma-separated)'|t('tka-cookie-monster'),
+                name: "services[#{j}][scriptPatterns]",
+                value: (svc.scriptPatterns ?? [])|join(', '),
+                placeholder: 'googletagmanager.com/gtag/js, connect.facebook.net',
+              }) }}
+            </div>
+            <div style="flex: 1;">
+              {{ forms.textField({
+                label: 'Privacy Policy URL'|t('tka-cookie-monster'),
+                name: "services[#{j}][privacyPolicyUrl]",
+                value: svc.privacyPolicyUrl ?? '',
+              }) }}
+            </div>
+          </div>
+
+          <details style="margin-top: 10px;">
+            <summary style="cursor: pointer; font-weight: 600; color: #2563eb;">
+              {{ 'Service Translations'|t('tka-cookie-monster') }} ({{ languages|keys|join(', ')|upper }})
+            </summary>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; margin-top: 10px;">
+              {% for langCode, langLabel in languages %}
+                {% set str = svc.translations[langCode] ?? {} %}
+                <div style="background: #fff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px;">
+                  <strong>{{ langLabel }} ({{ langCode }})</strong>
+                  {{ forms.textField({
+                    label: 'Display Name'|t('tka-cookie-monster'),
+                    name: "services[#{j}][translations][#{langCode}][name]",
+                    value: str.name ?? '',
+                  }) }}
+                  {{ forms.textareaField({
+                    label: 'Purpose Description'|t('tka-cookie-monster'),
+                    name: "services[#{j}][translations][#{langCode}][purpose]",
+                    value: str.purpose ?? '',
+                    rows: 2,
+                  }) }}
+                </div>
+              {% endfor %}
+            </div>
+          </details>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% js %}
+  (function() {
+    var catContainer = document.getElementById('cm-categories-container');
+    var addCatBtn = document.getElementById('cm-add-category-btn');
+    if (addCatBtn && catContainer) {
+      addCatBtn.addEventListener('click', function() {
+        var idx = catContainer.querySelectorAll('[data-category-row]').length;
+        var div = document.createElement('div');
+        div.className = 'cm-cp-card';
+        div.style.background = '#f8fafc';
+        div.style.marginBottom = '14px';
+        div.setAttribute('data-category-row', '');
+        div.innerHTML = '<div class="flex flex-nowrap items-center" style="gap:16px;">' +
+          '<div class="field" style="width:180px;"><div class="heading"><label>Handle</label></div><div class="input"><input class="text fullwidth" type="text" name="categories[' + idx + '][handle]" placeholder="custom_category" required></div></div>' +
+          '<div class="field" style="flex:1;"><div class="heading"><label>Google Consent Mode v2 Signals</label></div><div class="input"><input class="text fullwidth" type="text" name="categories[' + idx + '][gcmSignals]" placeholder="analytics_storage"></div></div>' +
+          '<div class="field"><div class="heading"><label>Name (EN)</label></div><div class="input"><input class="text fullwidth" type="text" name="categories[' + idx + '][translations][en][name]" placeholder="Custom Category"></div></div>' +
+          '<div class="field" style="flex:1;"><div class="heading"><label>Description (EN)</label></div><div class="input"><input class="text fullwidth" type="text" name="categories[' + idx + '][translations][en][description]" placeholder="Category description"></div></div>' +
+          '</div>';
+        catContainer.appendChild(div);
+      });
+    }
+
+    var svcContainer = document.getElementById('cm-services-container');
+    var addSvcBtn = document.getElementById('cm-add-service-btn');
+    if (addSvcBtn && svcContainer) {
+      addSvcBtn.addEventListener('click', function() {
+        var idx = svcContainer.querySelectorAll('[data-service-row]').length;
+        var div = document.createElement('div');
+        div.className = 'cm-cp-card';
+        div.style.background = '#f8fafc';
+        div.style.marginBottom = '14px';
+        div.setAttribute('data-service-row', '');
+        div.innerHTML = '<div class="flex flex-nowrap" style="gap:12px; flex-wrap:wrap;">' +
+          '<div class="field" style="width:170px;"><div class="heading"><label>Service Handle</label></div><div class="input"><input class="text fullwidth" type="text" name="services[' + idx + '][handle]" placeholder="custom_service" required></div></div>' +
+          '<div class="field" style="width:160px;"><div class="heading"><label>Category</label></div><div class="input"><input class="text fullwidth" type="text" name="services[' + idx + '][category]" value="analytics"></div></div>' +
+          '<div class="field" style="flex:1;"><div class="heading"><label>Provider Name</label></div><div class="input"><input class="text fullwidth" type="text" name="services[' + idx + '][provider]" placeholder="Provider Inc."></div></div>' +
+          '<div class="field" style="flex:1;"><div class="heading"><label>Cookie Names</label></div><div class="input"><input class="text fullwidth" type="text" name="services[' + idx + '][cookieNames]" placeholder="_custom_cookie"></div></div>' +
+          '<div class="field" style="flex:1;"><div class="heading"><label>Display Name (EN)</label></div><div class="input"><input class="text fullwidth" type="text" name="services[' + idx + '][translations][en][name]" placeholder="Service Name"></div></div>' +
+          '</div>';
+        svcContainer.appendChild(div);
+      });
+    }
+  })();
+  {% endjs %}
+{% endblock %}
+

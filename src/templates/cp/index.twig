@@ -1,0 +1,252 @@
+{% extends "tka-cookie-monster/_layouts/cp" %}
+{% import "_includes/forms" as forms %}
+
+{% set fullPageForm = true %}
+
+{% block actionButton %}
+  <button type="submit" class="btn submit">{{ 'Save Site Settings'|t('tka-cookie-monster') }}</button>
+{% endblock %}
+
+{% block mainContent %}
+  <input type="hidden" name="action" value="tka-cookie-monster/cp/save-site-settings">
+  <input type="hidden" name="siteHandle" value="{{ selectedSite.handle }}">
+  {{ redirectInput('tka-cookie-monster?site=' ~ selectedSite.handle) }}
+
+  {# Multi-Site Selector Tabs #}
+  <div class="cm-site-tabs">
+    {% for site in sites %}
+      <a href="{{ cpUrl('tka-cookie-monster', { site: site.handle }) }}"
+         class="cm-site-tab {{ site.handle == selectedSite.handle ? 'is-active' : '' }}">
+        <span>{{ site.name }}</span>
+        <span class="cm-cp-badge">{{ site.language }}</span>
+      </a>
+    {% endfor %}
+  </div>
+
+  {# 30-Day Quick Stats for Selected Site #}
+  <div class="cm-cp-grid">
+    <div class="cm-cp-stat">
+      <div class="cm-cp-stat__label">{{ 'Consents (30d)'|t('tka-cookie-monster') }}</div>
+      <div class="cm-cp-stat__value">{{ stats.total }}</div>
+    </div>
+    <div class="cm-cp-stat">
+      <div class="cm-cp-stat__label">{{ 'Accept All Rate'|t('tka-cookie-monster') }}</div>
+      <div class="cm-cp-stat__value">{{ stats.acceptRate }}%</div>
+    </div>
+    <div class="cm-cp-stat">
+      <div class="cm-cp-stat__label">{{ 'Custom Choices'|t('tka-cookie-monster') }}</div>
+      <div class="cm-cp-stat__value">{{ stats.custom }}</div>
+    </div>
+    <div class="cm-cp-stat">
+      <div class="cm-cp-stat__label">{{ 'GPC Signals Honored'|t('tka-cookie-monster') }}</div>
+      <div class="cm-cp-stat__value">{{ stats.gpcAuto }}</div>
+    </div>
+  </div>
+
+  <div class="cm-cp-card">
+    <h2>{{ 'Site Configuration:'|t('tka-cookie-monster') }} {{ selectedSite.name }} ({{ selectedSite.language }})</h2>
+
+    {{ forms.lightswitchField({
+      label: 'Enable Cookie Banner on this Site'|t('tka-cookie-monster'),
+      instructions: 'Toggle whether the cookie banner is active for this specific Craft Site.'|t('tka-cookie-monster'),
+      id: 'enabled',
+      name: 'siteConfig[enabled]',
+      on: siteConfig.enabled ?? true,
+    }) }}
+
+    {{ forms.selectField({
+      label: 'Regional Compliance Mode'|t('tka-cookie-monster'),
+      instructions: 'Override the global compliance mode for this site or inherit the global default.'|t('tka-cookie-monster'),
+      id: 'complianceMode',
+      name: 'siteConfig[complianceMode]',
+      value: siteConfig.complianceMode ?? 'default',
+      options: [
+        { label: 'Inherit Global Default (' ~ settings.defaultComplianceMode|upper ~ ')', value: 'default' },
+        { label: 'GDPR / ePrivacy (EU/EEA/UK — Strict Opt-In)', value: 'gdpr' },
+        { label: 'Swiss revDSG / nDSG (Switzerland — Transparency & Opt-In)', value: 'revdsg' },
+        { label: 'CCPA / CPRA (US — Opt-Out + Do Not Sell + GPC)', value: 'ccpa' },
+        { label: 'Auto-Detect by Visitor Country Header', value: 'auto' },
+      ],
+    }) }}
+  </div>
+
+  <div class="cm-cp-card">
+    <h2>{{ 'Banner Texts & Labels'|t('tka-cookie-monster') }}</h2>
+
+    {{ forms.textField({
+      label: 'Banner Heading'|t('tka-cookie-monster'),
+      id: 'bannerTitle',
+      name: 'siteConfig[bannerTitle]',
+      value: siteConfig.bannerTitle,
+      required: true,
+    }) }}
+
+    {{ forms.textareaField({
+      label: 'Banner Description'|t('tka-cookie-monster'),
+      id: 'bannerDescription',
+      name: 'siteConfig[bannerDescription]',
+      value: siteConfig.bannerDescription,
+      rows: 3,
+      required: true,
+    }) }}
+
+    <div class="flex flex-nowrap" style="gap: 16px;">
+      <div class="flex-grow">
+        {{ forms.textField({
+          label: 'Accept All Button Label'|t('tka-cookie-monster'),
+          id: 'acceptAllLabel',
+          name: 'siteConfig[acceptAllLabel]',
+          value: siteConfig.acceptAllLabel,
+        }) }}
+      </div>
+      <div class="flex-grow">
+        {{ forms.textField({
+          label: 'Reject Non-Essential Button Label'|t('tka-cookie-monster'),
+          id: 'rejectAllLabel',
+          name: 'siteConfig[rejectAllLabel]',
+          value: siteConfig.rejectAllLabel,
+        }) }}
+      </div>
+      <div class="flex-grow">
+        {{ forms.textField({
+          label: 'Customize Button Label'|t('tka-cookie-monster'),
+          id: 'customizeLabel',
+          name: 'siteConfig[customizeLabel]',
+          value: siteConfig.customizeLabel,
+        }) }}
+      </div>
+    </div>
+
+    <div class="flex flex-nowrap" style="gap: 16px;">
+      <div class="flex-grow">
+        {{ forms.textField({
+          label: 'Privacy Policy URL'|t('tka-cookie-monster'),
+          id: 'privacyPolicyUrl',
+          name: 'siteConfig[privacyPolicyUrl]',
+          value: siteConfig.privacyPolicyUrl,
+          placeholder: '/privacy-policy',
+        }) }}
+      </div>
+      <div class="flex-grow">
+        {{ forms.textField({
+          label: 'Privacy Policy Link Label'|t('tka-cookie-monster'),
+          id: 'privacyPolicyLabel',
+          name: 'siteConfig[privacyPolicyLabel]',
+          value: siteConfig.privacyPolicyLabel,
+        }) }}
+      </div>
+    </div>
+
+    <div class="flex flex-nowrap" style="gap: 16px;">
+      <div class="flex-grow">
+        {{ forms.textField({
+          label: 'Imprint / Legal Notice URL'|t('tka-cookie-monster'),
+          id: 'imprintUrl',
+          name: 'siteConfig[imprintUrl]',
+          value: siteConfig.imprintUrl,
+          placeholder: '/imprint',
+        }) }}
+      </div>
+      <div class="flex-grow">
+        {{ forms.textField({
+          label: 'Imprint Link Label'|t('tka-cookie-monster'),
+          id: 'imprintLabel',
+          name: 'siteConfig[imprintLabel]',
+          value: siteConfig.imprintLabel,
+        }) }}
+      </div>
+    </div>
+  </div>
+
+  <div class="cm-cp-card">
+    <h2>{{ 'Preferences Modal & CCPA / Embed Labels'|t('tka-cookie-monster') }}</h2>
+
+    {{ forms.textField({
+      label: 'Preferences Modal Title'|t('tka-cookie-monster'),
+      id: 'modalTitle',
+      name: 'siteConfig[modalTitle]',
+      value: siteConfig.modalTitle,
+    }) }}
+
+    {{ forms.textareaField({
+      label: 'Preferences Modal Subtitle'|t('tka-cookie-monster'),
+      id: 'modalDescription',
+      name: 'siteConfig[modalDescription]',
+      value: siteConfig.modalDescription,
+      rows: 2,
+    }) }}
+
+    <div class="flex flex-nowrap" style="gap: 16px;">
+      <div class="flex-grow">
+        {{ forms.textField({
+          label: 'Save Preferences Button Label'|t('tka-cookie-monster'),
+          id: 'savePreferencesLabel',
+          name: 'siteConfig[savePreferencesLabel]',
+          value: siteConfig.savePreferencesLabel,
+        }) }}
+      </div>
+      <div class="flex-grow">
+        {{ forms.textField({
+          label: 'Floating Widget Label'|t('tka-cookie-monster'),
+          id: 'floatingWidgetLabel',
+          name: 'siteConfig[floatingWidgetLabel]',
+          value: siteConfig.floatingWidgetLabel,
+        }) }}
+      </div>
+      <div class="flex-grow">
+        {{ forms.textField({
+          label: 'Always Active Badge Label'|t('tka-cookie-monster'),
+          id: 'alwaysActiveLabel',
+          name: 'siteConfig[alwaysActiveLabel]',
+          value: siteConfig.alwaysActiveLabel,
+        }) }}
+      </div>
+    </div>
+
+    {{ forms.textField({
+      label: 'CCPA "Do Not Sell or Share" Link Label'|t('tka-cookie-monster'),
+      id: 'doNotSellLabel',
+      name: 'siteConfig[doNotSellLabel]',
+      value: siteConfig.doNotSellLabel,
+    }) }}
+
+    <hr>
+    <h3>{{ 'Two-Click External Media Embed Placeholders'|t('tka-cookie-monster') }}</h3>
+
+    <div class="flex flex-nowrap" style="gap: 16px;">
+      <div class="flex-grow">
+        {{ forms.textField({
+          label: 'Blocked Embed Heading'|t('tka-cookie-monster'),
+          id: 'embedBlockedTitle',
+          name: 'siteConfig[embedBlockedTitle]',
+          value: siteConfig.embedBlockedTitle,
+        }) }}
+      </div>
+      <div class="flex-grow">
+        {{ forms.textField({
+          label: 'Load Once Button Label'|t('tka-cookie-monster'),
+          id: 'embedLoadOnceLabel',
+          name: 'siteConfig[embedLoadOnceLabel]',
+          value: siteConfig.embedLoadOnceLabel,
+        }) }}
+      </div>
+      <div class="flex-grow">
+        {{ forms.textField({
+          label: 'Always Allow Button Label'|t('tka-cookie-monster'),
+          id: 'embedAlwaysAllowLabel',
+          name: 'siteConfig[embedAlwaysAllowLabel]',
+          value: siteConfig.embedAlwaysAllowLabel,
+        }) }}
+      </div>
+    </div>
+
+    {{ forms.textareaField({
+      label: 'Blocked Embed Description'|t('tka-cookie-monster'),
+      id: 'embedBlockedDescription',
+      name: 'siteConfig[embedBlockedDescription]',
+      value: siteConfig.embedBlockedDescription,
+      rows: 2,
+    }) }}
+  </div>
+{% endblock %}
+

@@ -1,0 +1,30 @@
+{#
+  TKA Cookie Monster — Two-Click External Media Embed Placeholder
+  Overridable in your site's `templates/_tka-cookie-monster/embed.twig`
+#}
+<div class="cm-root">
+  <div class="cm-embed-placeholder"
+       style="aspect-ratio: {{ aspectRatio }};"
+       data-cookie-category="{{ category }}"
+       data-cookie-service="{{ service }}"
+       data-embed-src="{{ embedUrl }}"
+       data-iframe-title="{{ iframeTitle }}">
+    <div class="cm-embed-placeholder__card">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+        <rect x="2" y="4" width="20" height="16" rx="3"/>
+        <polygon points="10 9 15 12 10 15 10 9"/>
+      </svg>
+      <h3 class="cm-embed-placeholder__title">{{ title }}</h3>
+      <p class="cm-embed-placeholder__desc">{{ description }}</p>
+      <div class="cm-embed-placeholder__actions">
+        <button type="button" class="cm-btn cm-btn--secondary" data-cm-embed-once="true">
+          {{ siteConfig.embedLoadOnceLabel }}
+        </button>
+        <button type="button" class="cm-btn cm-btn--primary" data-cm-embed-always="true">
+          {{ siteConfig.embedAlwaysAllowLabel }} ({{ provider }})
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+

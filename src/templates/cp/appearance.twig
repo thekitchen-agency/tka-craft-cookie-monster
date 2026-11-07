@@ -1,0 +1,150 @@
+{% extends "tka-cookie-monster/_layouts/cp" %}
+{% import "_includes/forms" as forms %}
+
+{% set fullPageForm = true %}
+
+{% block actionButton %}
+  <button type="submit" class="btn submit">{{ 'Save Appearance'|t('tka-cookie-monster') }}</button>
+{% endblock %}
+
+{% block mainContent %}
+  <input type="hidden" name="action" value="tka-cookie-monster/cp/save-settings">
+  {{ redirectInput('tka-cookie-monster/appearance') }}
+
+  <div class="cm-cp-card">
+    <h2>{{ 'Layout Preset & Behavior'|t('tka-cookie-monster') }}</h2>
+
+    <div class="flex flex-nowrap" style="gap: 16px; flex-wrap: wrap;">
+      <div style="flex: 1; min-width: 240px;">
+        {{ forms.selectField({
+          label: 'Banner Layout Preset'|t('tka-cookie-monster'),
+          id: 'layoutPreset',
+          name: 'settings[layoutPreset]',
+          value: settings.layoutPreset,
+          options: [
+            { label: 'Floating Card — Bottom Right', value: 'card-bottom-right' },
+            { label: 'Floating Card — Bottom Left', value: 'card-bottom-left' },
+            { label: 'Full-Width Bar — Bottom', value: 'bar-bottom' },
+            { label: 'Full-Width Bar — Top', value: 'bar-top' },
+            { label: 'Centered Modal Overlay', value: 'modal-center' },
+          ],
+        }) }}
+      </div>
+
+      <div style="flex: 1; min-width: 220px;">
+        {{ forms.selectField({
+          label: 'Color Scheme'|t('tka-cookie-monster'),
+          id: 'colorScheme',
+          name: 'settings[colorScheme]',
+          value: settings.colorScheme,
+          options: [
+            { label: 'Auto (Follow Visitor System Light/Dark Preference)', value: 'auto' },
+            { label: 'Always Light Theme', value: 'light' },
+            { label: 'Always Dark Theme', value: 'dark' },
+          ],
+        }) }}
+      </div>
+
+      <div style="width: 150px;">
+        {{ forms.textField({
+          label: 'Border Radius'|t('tka-cookie-monster'),
+          id: 'borderRadius',
+          name: 'settings[borderRadius]',
+          value: settings.borderRadius,
+          placeholder: '14px',
+        }) }}
+      </div>
+
+      <div style="width: 150px;">
+        {{ forms.textField({
+          label: 'Z-Index'|t('tka-cookie-monster'),
+          id: 'zIndex',
+          name: 'settings[zIndex]',
+          value: settings.zIndex,
+        }) }}
+      </div>
+    </div>
+
+    <div class="flex flex-nowrap" style="gap: 24px; margin-top: 12px; flex-wrap: wrap;">
+      {{ forms.lightswitchField({
+        label: 'Show Floating Re-open Widget'|t('tka-cookie-monster'),
+        instructions: 'Allows visitors to reopen and withdraw consent at any time (GDPR Art. 7(3)).'|t('tka-cookie-monster'),
+        id: 'showFloatingWidget',
+        name: 'settings[showFloatingWidget]',
+        on: settings.showFloatingWidget,
+      }) }}
+
+      {{ forms.selectField({
+        label: 'Floating Widget Position'|t('tka-cookie-monster'),
+        id: 'floatingWidgetPosition',
+        name: 'settings[floatingWidgetPosition]',
+        value: settings.floatingWidgetPosition,
+        options: [
+          { label: 'Bottom Left', value: 'bottom-left' },
+          { label: 'Bottom Right', value: 'bottom-right' },
+        ],
+      }) }}
+
+      {{ forms.lightswitchField({
+        label: 'Equal Button Prominence (Accept / Reject)'|t('tka-cookie-monster'),
+        instructions: 'Recommended for strict GDPR / CNIL / BfDI compliance.'|t('tka-cookie-monster'),
+        id: 'equalButtonProminence',
+        name: 'settings[equalButtonProminence]',
+        on: settings.equalButtonProminence,
+      }) }}
+
+      {{ forms.lightswitchField({
+        label: 'Dim Page Behind Banner'|t('tka-cookie-monster'),
+        id: 'backdropOverlay',
+        name: 'settings[backdropOverlay]',
+        on: settings.backdropOverlay,
+      }) }}
+    </div>
+  </div>
+
+  <div class="cm-cp-card">
+    <h2>{{ 'CSS Custom Properties Theme Tokens'|t('tka-cookie-monster') }}</h2>
+    <p class="light">{{ 'All colors are exposed on `:root` as `--cm-*` CSS variables so you can also override them directly in your site stylesheet.'|t('tka-cookie-monster') }}</p>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px;">
+      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px;">
+        <h3>{{ 'Light Mode Palette'|t('tka-cookie-monster') }}</h3>
+        {{ forms.textField({ label: 'Background (--cm-light-bg)', name: 'settings[lightBg]', value: settings.lightBg }) }}
+        {{ forms.textField({ label: 'Surface (--cm-light-surface)', name: 'settings[lightSurface]', value: settings.lightSurface }) }}
+        {{ forms.textField({ label: 'Text (--cm-light-text)', name: 'settings[lightText]', value: settings.lightText }) }}
+        {{ forms.textField({ label: 'Muted Text (--cm-light-text-muted)', name: 'settings[lightTextMuted]', value: settings.lightTextMuted }) }}
+        {{ forms.textField({ label: 'Primary Button (--cm-light-primary)', name: 'settings[lightPrimary]', value: settings.lightPrimary }) }}
+        {{ forms.textField({ label: 'Primary Button Text (--cm-light-primary-text)', name: 'settings[lightPrimaryText]', value: settings.lightPrimaryText }) }}
+        {{ forms.textField({ label: 'Secondary Button (--cm-light-secondary)', name: 'settings[lightSecondary]', value: settings.lightSecondary }) }}
+        {{ forms.textField({ label: 'Border (--cm-light-border)', name: 'settings[lightBorder]', value: settings.lightBorder }) }}
+        {{ forms.textField({ label: 'Accent / Switch (--cm-light-accent)', name: 'settings[lightAccent]', value: settings.lightAccent }) }}
+      </div>
+
+      <div style="background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 8px; padding: 16px;">
+        <h3 style="color: #f8fafc;">{{ 'Dark Mode Palette'|t('tka-cookie-monster') }}</h3>
+        {{ forms.textField({ label: 'Background (--cm-dark-bg)', name: 'settings[darkBg]', value: settings.darkBg }) }}
+        {{ forms.textField({ label: 'Surface (--cm-dark-surface)', name: 'settings[darkSurface]', value: settings.darkSurface }) }}
+        {{ forms.textField({ label: 'Text (--cm-dark-text)', name: 'settings[darkText]', value: settings.darkText }) }}
+        {{ forms.textField({ label: 'Muted Text (--cm-dark-text-muted)', name: 'settings[darkTextMuted]', value: settings.darkTextMuted }) }}
+        {{ forms.textField({ label: 'Primary Button (--cm-dark-primary)', name: 'settings[darkPrimary]', value: settings.darkPrimary }) }}
+        {{ forms.textField({ label: 'Primary Button Text (--cm-dark-primary-text)', name: 'settings[darkPrimaryText]', value: settings.darkPrimaryText }) }}
+        {{ forms.textField({ label: 'Secondary Button (--cm-dark-secondary)', name: 'settings[darkSecondary]', value: settings.darkSecondary }) }}
+        {{ forms.textField({ label: 'Border (--cm-dark-border)', name: 'settings[darkBorder]', value: settings.darkBorder }) }}
+        {{ forms.textField({ label: 'Accent / Switch (--cm-dark-accent)', name: 'settings[darkAccent]', value: settings.darkAccent }) }}
+      </div>
+    </div>
+
+    <div style="margin-top: 16px;">
+      {{ forms.textareaField({
+        label: 'Custom CSS Overrides'|t('tka-cookie-monster'),
+        instructions: 'Optional CSS rules injected after the default theme variables.'|t('tka-cookie-monster'),
+        id: 'customCss',
+        name: 'settings[customCss]',
+        value: settings.customCss,
+        rows: 5,
+        class: 'code',
+      }) }}
+    </div>
+  </div>
+{% endblock %}
+

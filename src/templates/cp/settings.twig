@@ -1,0 +1,194 @@
+{% extends "tka-cookie-monster/_layouts/cp" %}
+{% import "_includes/forms" as forms %}
+
+{% set fullPageForm = true %}
+
+{% block actionButton %}
+  <button type="submit" class="btn submit">{{ 'Save Settings'|t('tka-cookie-monster') }}</button>
+{% endblock %}
+
+{% block mainContent %}
+  <input type="hidden" name="action" value="tka-cookie-monster/cp/save-settings">
+  {{ redirectInput('tka-cookie-monster/settings') }}
+
+  <div class="cm-cp-card">
+    <h2>{{ 'General & Automatic Injection'|t('tka-cookie-monster') }}</h2>
+
+    {{ forms.lightswitchField({
+      label: 'Enable TKA Cookie Monster Globally'|t('tka-cookie-monster'),
+      name: 'settings[enabled]',
+      on: settings.enabled,
+    }) }}
+
+    {{ forms.lightswitchField({
+      label: 'Automatically Inject Banner & <head> Consent Mode Signals'|t('tka-cookie-monster'),
+      instructions: 'When enabled, Cookie Monster automatically injects Google Consent Mode v2 in `<head>` and the Banner before `</body>` on all frontend site requests.'|t('tka-cookie-monster'),
+      name: 'settings[autoInject]',
+      on: settings.autoInject,
+    }) }}
+
+    {{ forms.lightswitchField({
+      label: 'Hide Banner for Search Engine Crawlers & Lighthouse'|t('tka-cookie-monster'),
+      instructions: 'Prevents the cookie banner from impacting SEO indexing or LCP metrics on synthetic bot crawls.'|t('tka-cookie-monster'),
+      name: 'settings[hideForBots]',
+      on: settings.hideForBots,
+    }) }}
+
+    {{ forms.textField({
+      label: 'Site Template Override Path'|t('tka-cookie-monster'),
+      instructions: 'Place custom `banner.twig`, `embed.twig`, or `cookie-table.twig` inside `templates/<path>/` to override the built-in markup.'|t('tka-cookie-monster'),
+      name: 'settings[templateOverridePath]',
+      value: settings.templateOverridePath,
+      placeholder: '_tka-cookie-monster',
+    }) }}
+  </div>
+
+  <div class="cm-cp-card">
+    <h2>{{ 'Worldwide Privacy Frameworks & Policy Versioning'|t('tka-cookie-monster') }}</h2>
+
+    {{ forms.selectField({
+      label: 'Default Global Compliance Framework'|t('tka-cookie-monster'),
+      instructions: 'Can be overridden per Craft Site in the Multi-Site Content tab.'|t('tka-cookie-monster'),
+      name: 'settings[defaultComplianceMode]',
+      value: settings.defaultComplianceMode,
+      options: [
+        { label: 'GDPR / ePrivacy (Strict Opt-In — EU/EEA/UK/Global Safe Default)', value: 'gdpr' },
+        { label: 'Swiss revDSG / nDSG (Switzerland Opt-In & Transparency)', value: 'revdsg' },
+        { label: 'CCPA / CPRA (US Opt-Out + Do Not Sell + GPC)', value: 'ccpa' },
+        { label: 'Auto-Detect from CDN Geo Header (CF-IPCountry / X-Country-Code)', value: 'auto' },
+      ],
+    }) }}
+
+    {{ forms.textField({
+      label: 'Consent Policy Version'|t('tka-cookie-monster'),
+      instructions: 'Increment this number (e.g. from 1 to 2) whenever you add new tracking providers to automatically re-prompt returning visitors.'|t('tka-cookie-monster'),
+      name: 'settings[policyVersion]',
+      value: settings.policyVersion,
+      type: 'number',
+    }) }}
+
+    <div class="flex flex-nowrap" style="gap: 24px; flex-wrap: wrap;">
+      {{ forms.lightswitchField({
+        label: 'Honor Global Privacy Control (Sec-GPC / navigator.globalPrivacyControl)'|t('tka-cookie-monster'),
+        instructions: 'Mandatory under CCPA/CPRA and recognized under GDPR.'|t('tka-cookie-monster'),
+        name: 'settings[respectGpc]',
+        on: settings.respectGpc,
+      }) }}
+
+      {{ forms.lightswitchField({
+        label: 'Honor Do Not Track (DNT: 1)'|t('tka-cookie-monster'),
+        name: 'settings[respectDnt]',
+        on: settings.respectDnt,
+      }) }}
+
+      {{ forms.lightswitchField({
+        label: 'Auto-Block Dynamically Injected Scripts (MutationObserver)'|t('tka-cookie-monster'),
+        instructions: 'Intercepts third-party `<script>` tags matching URL patterns in your Registry until consent is given.'|t('tka-cookie-monster'),
+        name: 'settings[autoBlockScripts]',
+        on: settings.autoBlockScripts,
+      }) }}
+
+      {{ forms.lightswitchField({
+        label: 'Delete Cookies Automatically When Consent is Revoked'|t('tka-cookie-monster'),
+        name: 'settings[clearCookiesOnRevoke]',
+        on: settings.clearCookiesOnRevoke,
+      }) }}
+    </div>
+  </div>
+
+  <div class="cm-cp-card">
+    <h2>{{ 'Google Consent Mode v2, Microsoft UET & IAB TCF v2.2'|t('tka-cookie-monster') }}</h2>
+
+    <div class="flex flex-nowrap" style="gap: 24px; flex-wrap: wrap;">
+      {{ forms.lightswitchField({
+        label: 'Enable Google Consent Mode v2'|t('tka-cookie-monster'),
+        instructions: 'Automatically manages `ad_storage`, `ad_user_data`, `ad_personalization`, `analytics_storage`, `functionality_storage`, and `personalization_storage`.'|t('tka-cookie-monster'),
+        name: 'settings[googleConsentModeV2]',
+        on: settings.googleConsentModeV2,
+      }) }}
+
+      {{ forms.lightswitchField({
+        label: 'GCM Ads Data Redaction'|t('tka-cookie-monster'),
+        name: 'settings[gcmAdsDataRedaction]',
+        on: settings.gcmAdsDataRedaction,
+      }) }}
+
+      {{ forms.lightswitchField({
+        label: 'GCM URL Passthrough'|t('tka-cookie-monster'),
+        name: 'settings[gcmUrlPassthrough]',
+        on: settings.gcmUrlPassthrough,
+      }) }}
+
+      {{ forms.lightswitchField({
+        label: 'Enable Microsoft UET Consent Mode'|t('tka-cookie-monster'),
+        name: 'settings[microsoftUetConsentMode]',
+        on: settings.microsoftUetConsentMode,
+      }) }}
+
+      {{ forms.lightswitchField({
+        label: 'Enable IAB TCF v2.2 `__tcfapi` Bridge'|t('tka-cookie-monster'),
+        name: 'settings[iabTcfV2]',
+        on: settings.iabTcfV2,
+      }) }}
+    </div>
+  </div>
+
+  <div class="cm-cp-card">
+    <h2>{{ 'Cookie Storage & Server-Side Audit Log'|t('tka-cookie-monster') }}</h2>
+
+    <div class="flex flex-nowrap" style="gap: 16px; flex-wrap: wrap;">
+      <div style="flex: 1;">
+        {{ forms.textField({
+          label: 'Consent Cookie Name'|t('tka-cookie-monster'),
+          name: 'settings[cookieName]',
+          value: settings.cookieName,
+        }) }}
+      </div>
+      <div style="width: 180px;">
+        {{ forms.textField({
+          label: 'Accepted Expiry (Days)'|t('tka-cookie-monster'),
+          name: 'settings[cookieExpiryDays]',
+          value: settings.cookieExpiryDays,
+          type: 'number',
+        }) }}
+      </div>
+      <div style="width: 180px;">
+        {{ forms.textField({
+          label: 'Rejected Expiry (Days)'|t('tka-cookie-monster'),
+          name: 'settings[cookieRejectedExpiryDays]',
+          value: settings.cookieRejectedExpiryDays,
+          type: 'number',
+        }) }}
+      </div>
+      <div style="width: 160px;">
+        {{ forms.selectField({
+          label: 'SameSite Attribute'|t('tka-cookie-monster'),
+          name: 'settings[cookieSameSite]',
+          value: settings.cookieSameSite,
+          options: [
+            { label: 'Lax (Recommended)', value: 'Lax' },
+            { label: 'Strict', value: 'Strict' },
+            { label: 'None (Requires HTTPS)', value: 'None' },
+          ],
+        }) }}
+      </div>
+    </div>
+
+    <div class="flex flex-nowrap" style="gap: 24px; margin-top: 12px; align-items: center;">
+      {{ forms.lightswitchField({
+        label: 'Enable Server-Side Anonymized Consent Audit Log'|t('tka-cookie-monster'),
+        instructions: 'Stores HMAC-anonymized proof of consent in the database for regulatory audits.'|t('tka-cookie-monster'),
+        name: 'settings[enableAuditLog]',
+        on: settings.enableAuditLog,
+      }) }}
+
+      {{ forms.textField({
+        label: 'Audit Log Retention Period (Days)'|t('tka-cookie-monster'),
+        name: 'settings[auditLogRetentionDays]',
+        value: settings.auditLogRetentionDays,
+        type: 'number',
+      }) }}
+    </div>
+  </div>
+{% endblock %}
+

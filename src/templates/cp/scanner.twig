@@ -1,0 +1,118 @@
+{% extends "tka-cookie-monster/_layouts/cp" %}
+
+{% block mainContent %}
+  <div class="cm-cp-card">
+    <div class="flex justify-between items-center">
+      <div>
+        <h2 style="margin-bottom: 4px;">{{ 'Cookie & Template Scanner'|t('tka-cookie-monster') }}</h2>
+        <p class="light" style="margin: 0;">
+          {{ 'Automatically scans your `@templates` folder for third-party scripts, embeds, and cookies and compares them against your Registry.'|t('tka-cookie-monster') }}
+          ({{ 'Last scanned:'|t('tka-cookie-monster') }} <code>{{ scan.scannedAt }}</code>)
+        </p>
+      </div>
+      <a href="{{ cpUrl('tka-cookie-monster/scanner') }}" class="btn submit">{{ 'Re-run Scan'|t('tka-cookie-monster') }}</a>
+    </div>
+  </div>
+
+  <div class="cm-cp-card">
+    <h3>{{ 'Detected Third-Party Services in Templates'|t('tka-cookie-monster') }} ({{ scan.detectedServices|length }})</h3>
+
+    {% if scan.detectedServices|length == 0 %}
+      <p class="light">{{ 'No known third-party trackers or external embeds were detected in `@templates` yet. You can also add any preset from the One-Click Catalog below.'|t('tka-cookie-monster') }}</p>
+    {% else %}
+      <table class="data fullwidth">
+        <thead>
+          <tr>
+            <th>{{ 'Service'|t('tka-cookie-monster') }}</th>
+            <th>{{ 'Category'|t('tka-cookie-monster') }}</th>
+            <th>{{ 'Found in Templates'|t('tka-cookie-monster') }}</th>
+            <th>{{ 'Status'|t('tka-cookie-monster') }}</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for svc in scan.detectedServices %}
+            <tr>
+              <td><strong>{{ svc.translations.en.name ?? svc.handle }}</strong> (<code>{{ svc.handle }}</code>)</td>
+              <td><span class="cm-cp-badge">{{ svc.category }}</span></td>
+              <td><code>{{ svc.foundIn|join(', ') }}</code></td>
+              <td>
+                {% if svc.isRegistered %}
+                  <span class="cm-cp-badge cm-cp-badge--green">{{ 'Registered'|t('tka-cookie-monster') }}</span>
+                {% else %}
+                  <span class="cm-cp-badge cm-cp-badge--amber">{{ 'Not in Registry'|t('tka-cookie-monster') }}</span>
+                {% endif %}
+              </td>
+              <td class="thin">
+                {% if not svc.isRegistered %}
+                  <form method="post">
+                    {{ csrfInput() }}
+                    <input type="hidden" name="action" value="tka-cookie-monster/cp/add-scanned-service">
+                    <input type="hidden" name="serviceKey" value="{{ svc.handle }}">
+                    <button type="submit" class="btn small submit">+ {{ 'Add to Registry'|t('tka-cookie-monster') }}</button>
+                  </form>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+  </div>
+
+  <div class="cm-cp-card">
+    <h3>{{ 'One-Click Service Preset Catalog'|t('tka-cookie-monster') }}</h3>
+    <p class="light">{{ 'Quickly add pre-configured GDPR/revDSG/CCPA compliant service definitions (with DE/EN translations, cookie wildcards, and script auto-block patterns) to your Registry.'|t('tka-cookie-monster') }}</p>
+
+    <table class="data fullwidth">
+      <thead>
+        <tr>
+          <th>{{ 'Preset Name'|t('tka-cookie-monster') }}</th>
+          <th>{{ 'Category'|t('tka-cookie-monster') }}</th>
+          <th>{{ 'Provider'|t('tka-cookie-monster') }}</th>
+          <th>{{ 'Cookies'|t('tka-cookie-monster') }}</th>
+          <th>{{ 'Auto-Block Pattern'|t('tka-cookie-monster') }}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for preset in scan.catalog %}
+          <tr>
+            <td><strong>{{ preset.translations.en.name ?? preset.handle }}</strong></td>
+            <td><span class="cm-cp-badge">{{ preset.category }}</span></td>
+            <td>{{ preset.provider }}</td>
+            <td><code>{{ preset.cookieNames|join(', ') ?: '—' }}</code></td>
+            <td><code>{{ preset.scriptPatterns|join(', ') ?: '—' }}</code></td>
+            <td class="thin">
+              <form method="post">
+                {{ csrfInput() }}
+                <input type="hidden" name="action" value="tka-cookie-monster/cp/add-scanned-service">
+                <input type="hidden" name="serviceKey" value="{{ preset.handle }}">
+                <button type="submit" class="btn small">+ {{ 'Add Preset'|t('tka-cookie-monster') }}</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="cm-cp-card">
+    <h3>{{ 'Twig Integration & Template Override Quick Reference'|t('tka-cookie-monster') }}</h3>
+    <pre style="background: #0f172a; color: #f8fafc; padding: 16px; border-radius: 8px; overflow-x: auto;"><code>{# 1. Gate an external or inline script by category: #}
+{{ '{{ craft.cookieMonster.script("https://www.googletagmanager.com/gtag/js?id=G-XXXXXX", "analytics", { async: true }, "google_analytics") }}' }}
+
+{# 2. Two-click consent placeholder for YouTube / Vimeo / Google Maps iframes: #}
+{{ '{{ craft.cookieMonster.embed("https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ", "preferences", { provider: "YouTube" }) }}' }}
+
+{# 3. Render the full Cookie Declaration Table on your Privacy Policy page: #}
+{{ '{{ craft.cookieMonster.cookieTable() }}' }}
+
+{# 4. Render a button to re-open Cookie Preferences in your footer: #}
+{{ '{{ craft.cookieMonster.triggerButton("Cookie Settings", "footer-link") }}' }}
+
+{# 5. Server-side conditional check in Twig: #}
+{{ '{% if craft.cookieMonster.hasConsent("analytics") %} ... {% endif %}' }}</code></pre>
+  </div>
+{% endblock %}
+

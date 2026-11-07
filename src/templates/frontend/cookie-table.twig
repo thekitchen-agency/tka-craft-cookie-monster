@@ -1,0 +1,50 @@
+{#
+  TKA Cookie Monster — Semantic Cookie Declaration Table for Privacy Policy Pages
+  Overridable in your site's `templates/_tka-cookie-monster/cookie-table.twig`
+#}
+<div class="cm-root">
+  {% for cat in categories %}
+    <section class="cm-cookie-table-section">
+      <h3>{{ cat.name }}</h3>
+      <p>{{ cat.description }}</p>
+
+      {% if cat.services|length > 0 %}
+        <table class="cm-cookie-table">
+          <caption>{{ cat.name }} — {{ 'Registered Cookies & Services'|t('tka-cookie-monster') }}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{{ 'Service / Cookie'|t('tka-cookie-monster') }}</th>
+              <th scope="col">{{ 'Provider'|t('tka-cookie-monster') }}</th>
+              <th scope="col">{{ 'Purpose'|t('tka-cookie-monster') }}</th>
+              <th scope="col">{{ 'Cookies'|t('tka-cookie-monster') }}</th>
+              <th scope="col">{{ 'Duration'|t('tka-cookie-monster') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for svc in cat.services %}
+              <tr>
+                <th scope="row">{{ svc.name }}</th>
+                <td>
+                  {{ svc.provider ?: '—' }}
+                  {% if svc.privacyPolicyUrl %}
+                    <br><a href="{{ svc.privacyPolicyUrl }}" target="_blank" rel="noopener noreferrer" class="cm-link">Privacy Policy</a>
+                  {% endif %}
+                </td>
+                <td>{{ svc.purpose ?: '—' }}</td>
+                <td>
+                  {% if svc.cookieNames|length %}
+                    <code>{{ svc.cookieNames|join(', ') }}</code>
+                  {% else %}
+                    —
+                  {% endif %}
+                </td>
+                <td>{{ svc.duration ?: '—' }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% endif %}
+    </section>
+  {% endfor %}
+</div>
+

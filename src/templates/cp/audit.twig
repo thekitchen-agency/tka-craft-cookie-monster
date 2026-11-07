@@ -1,0 +1,90 @@
+{% extends "tka-cookie-monster/_layouts/cp" %}
+
+{% block mainContent %}
+  <div class="cm-cp-grid">
+    <div class="cm-cp-stat">
+      <div class="cm-cp-stat__label">{{ 'Total Consents (30d)'|t('tka-cookie-monster') }}</div>
+      <div class="cm-cp-stat__value">{{ stats.total }}</div>
+    </div>
+    <div class="cm-cp-stat">
+      <div class="cm-cp-stat__label">{{ 'Accept All'|t('tka-cookie-monster') }}</div>
+      <div class="cm-cp-stat__value">{{ stats.acceptAll }} ({{ stats.acceptRate }}%)</div>
+    </div>
+    <div class="cm-cp-stat">
+      <div class="cm-cp-stat__label">{{ 'Reject All'|t('tka-cookie-monster') }}</div>
+      <div class="cm-cp-stat__value">{{ stats.rejectAll }}</div>
+    </div>
+    <div class="cm-cp-stat">
+      <div class="cm-cp-stat__label">{{ 'Custom / GPC'|t('tka-cookie-monster') }}</div>
+      <div class="cm-cp-stat__value">{{ stats.custom }} / {{ stats.gpcAuto }}</div>
+    </div>
+  </div>
+
+  <div class="cm-cp-card">
+    <div class="flex justify-between items-center" style="margin-bottom: 16px; flex-wrap: wrap; gap: 12px;">
+      <form method="get" action="{{ cpUrl('tka-cookie-monster/audit') }}" class="flex items-center" style="gap: 10px;">
+        <input type="text" class="text" name="q" value="{{ searchQuery }}" placeholder="{{ 'Search by Consent ID...'|t('tka-cookie-monster') }}" style="width: 260px;">
+        <div class="select">
+          <select name="siteId">
+            <option value="">{{ 'All Sites'|t('tka-cookie-monster') }}</option>
+            {% for s in sites %}
+              <option value="{{ s.id }}" {{ selectedSiteId == s.id ? 'selected' : '' }}>{{ s.name }} ({{ s.language }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn">{{ 'Filter'|t('tka-cookie-monster') }}</button>
+      </form>
+
+      <div class="flex items-center" style="gap: 8px;">
+        <a href="{{ actionUrl('tka-cookie-monster/cp/export-audit-csv') }}" class="btn">
+          {{ 'Export CSV'|t('tka-cookie-monster') }}
+        </a>
+        <form method="post">
+          {{ csrfInput() }}
+          <input type="hidden" name="action" value="tka-cookie-monster/cp/prune-audit-logs">
+          <button type="submit" class="btn">{{ 'Prune Expired Logs'|t('tka-cookie-monster') }} (&gt; {{ settings.auditLogRetentionDays }}d)</button>
+        </form>
+      </div>
+    </div>
+
+    {% if logs|length == 0 %}
+      <p class="light">{{ 'No consent audit records found matching your criteria.'|t('tka-cookie-monster') }}</p>
+    {% else %}
+      <table class="data fullwidth">
+        <thead>
+          <tr>
+            <th>{{ 'Consent ID'|t('tka-cookie-monster') }}</th>
+            <th>{{ 'Action'|t('tka-cookie-monster') }}</th>
+            <th>{{ 'Mode'|t('tka-cookie-monster') }}</th>
+            <th>{{ 'Version'|t('tka-cookie-monster') }}</th>
+            <th>{{ 'Categories Granted'|t('tka-cookie-monster') }}</th>
+            <th>{{ 'GPC'|t('tka-cookie-monster') }}</th>
+            <th>{{ 'IP Hash (HMAC)'|t('tka-cookie-monster') }}</th>
+            <th>{{ 'Timestamp'|t('tka-cookie-monster') }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in logs %}
+            <tr>
+              <td><code>{{ log.consentId }}</code></td>
+              <td><span class="cm-cp-badge">{{ log.action }}</span></td>
+              <td><code>{{ log.complianceMode|upper }}</code></td>
+              <td>v{{ log.policyVersion }}</td>
+              <td>
+                {% for catKey, catVal in (log.categories ?? {}) %}
+                  {% if catVal %}
+                    <span class="cm-cp-badge cm-cp-badge--green">{{ catKey }}</span>
+                  {% endif %}
+                {% endfor %}
+              </td>
+              <td>{{ log.gpcSignal ? 'Yes' : '—' }}</td>
+              <td><code title="{{ log.ipHash }}">{{ log.ipHash ? log.ipHash|slice(0, 12) ~ '…' : '—' }}</code></td>
+              <td>{{ log.dateCreated }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+  </div>
+{% endblock %}
+

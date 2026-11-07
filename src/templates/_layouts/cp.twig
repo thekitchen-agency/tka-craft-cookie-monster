@@ -1,0 +1,89 @@
+{% extends "_layouts/cp" %}
+
+{% set title = title ?? "TKA Cookie Monster"|t('tka-cookie-monster') %}
+{% set selectedSubnavItem = selectedSubnavItem ?? 'content' %}
+
+{% css %}
+.cm-cp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.cm-cp-stat {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 16px;
+}
+.cm-cp-stat__label {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #64748b;
+  font-weight: 600;
+}
+.cm-cp-stat__value {
+  font-size: 26px;
+  font-weight: 700;
+  color: #0f172a;
+  margin-top: 4px;
+}
+.cm-cp-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+.cm-cp-card h2, .cm-cp-card h3 {
+  margin-top: 0;
+}
+.cm-cp-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+.cm-cp-badge--green {
+  background: #ecfdf5;
+  color: #047857;
+}
+.cm-cp-badge--amber {
+  background: #fffbeb;
+  color: #b45309;
+}
+.cm-site-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.cm-site-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  font-weight: 600;
+  text-decoration: none;
+}
+.cm-site-tab.is-active {
+  background: #0f172a;
+  color: #fff;
+  border-color: #0f172a;
+}
+{% endcss %}
+
+{% block content %}
+  <div class="tka-cookie-monster-cp">
+    {% block mainContent %}{% endblock %}
+  </div>
+{% endblock %}
+

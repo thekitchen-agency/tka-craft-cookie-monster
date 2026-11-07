@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="cmGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+  </defs>
+  <path d="M32 4C16.536 4 4 16.536 4 32s12.536 28 28 28 28-12.536 28-28c0-2.61-.358-5.138-1.026-7.535-3.812.64-7.514-1.45-8.974-5.065-1.12-2.773-.62-5.845 1.04-8.118-3.69-.292-6.82-2.99-7.55-6.682-.452-2.29.07-4.576 1.328-6.37C33.588 4.076 32.8 4 32 4z" fill="url(#cmGrad)"/>
+  <circle cx="22" cy="24" r="4" fill="#FFFFFF"/>
+  <circle cx="23" cy="24" r="2" fill="#0F172A"/>
+  <circle cx="35" cy="20" r="4" fill="#FFFFFF"/>
+  <circle cx="34" cy="20" r="2" fill="#0F172A"/>
+  <circle cx="19" cy="40" r="3" fill="#93C5FD"/>
+  <circle cx="32" cy="36" r="3.5" fill="#93C5FD"/>
+  <circle cx="44" cy="41" r="2.8" fill="#93C5FD"/>
+  <circle cx="28" cy="48" r="2.5" fill="#93C5FD"/>
+  <path d="M44 26l4 4 8-8" stroke="#34D399" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+
