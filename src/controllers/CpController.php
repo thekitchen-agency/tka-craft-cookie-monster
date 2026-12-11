@@ -214,7 +214,7 @@ class CpController extends Controller
         $allSiteSettings = $settings->siteSettings;
         $allSiteSettings[$siteHandle] = $postedConfig;
 
-        if (!Craft::$app->getPlugins()->savePluginSettings($plugin, ['siteSettings' => $allSiteSettings])) {
+        if (!$this->savePartialSettings($plugin, ['siteSettings' => $allSiteSettings])) {
             Craft::$app->getSession()->setError(Craft::t('tka-cookie-monster', 'Could not save site settings.'));
             return null;
         }
@@ -283,7 +283,7 @@ class CpController extends Controller
             ];
         }
 
-        if (!Craft::$app->getPlugins()->savePluginSettings($plugin, [
+        if (!$this->savePartialSettings($plugin, [
             'categories' => $categories,
             'services' => $services,
         ])) {
@@ -304,7 +304,7 @@ class CpController extends Controller
         $this->requirePermission(CookieMonster::PERMISSION_MANAGE_BANNER);
 
         $plugin = CookieMonster::getInstance();
-        Craft::$app->getPlugins()->savePluginSettings($plugin, [
+        $this->savePartialSettings($plugin, [
             'categories' => Settings::defaultCategories(),
             'services' => Settings::defaultServices(),
         ]);
@@ -342,7 +342,7 @@ class CpController extends Controller
         }
 
         $services[] = $sig;
-        Craft::$app->getPlugins()->savePluginSettings($pluginInstance, ['services' => $services]);
+        $this->savePartialSettings($pluginInstance, ['services' => $services]);
 
         Craft::$app->getSession()->setNotice(Craft::t('tka-cookie-monster', 'Added "{name}" to the Cookie Registry.', [
             'name' => $sig['translations']['en']['name'] ?? $sig['handle'],
@@ -362,7 +362,7 @@ class CpController extends Controller
         $plugin = CookieMonster::getInstance();
         $postedSettings = (array)Craft::$app->getRequest()->getBodyParam('settings', []);
 
-        if (!Craft::$app->getPlugins()->savePluginSettings($plugin, $postedSettings)) {
+        if (!$this->savePartialSettings($plugin, $postedSettings)) {
             Craft::$app->getSession()->setError(Craft::t('tka-cookie-monster', 'Could not save settings.'));
             return null;
         }
@@ -443,6 +443,17 @@ class CpController extends Controller
         ]));
 
         return $this->redirect(UrlHelper::cpUrl('tka-cookie-monster/audit'));
+    }
+
+    /**
+     * Merges partial settings into the existing plugin settings before saving,
+     * since Craft's Plugins::savePluginSettings() replaces the entire settings
+     * array in Project Config with only the keys passed to it.
+     */
+    private function savePartialSettings(CookieMonster $plugin, array $updates): bool
+    {
+        $merged = array_merge($plugin->getSettings()->toArray(), $updates);
+        return Craft::$app->getPlugins()->savePluginSettings($plugin, $merged);
     }
 }
 

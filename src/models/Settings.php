@@ -22,7 +22,7 @@ class Settings extends Model
     public string $templateOverridePath = '_tka-cookie-monster';
 
     // Cookie Storage
-    public string $cookieName = 'tka_cookie_monster';
+    public string $cookieName = '';
     public int $cookieExpiryDays = 180;
     public int $cookieRejectedExpiryDays = 180;
     public string $cookieDomain = '';
@@ -93,6 +93,39 @@ class Settings extends Model
     public array $categories = [];
     public array $services = [];
     public array $siteSettings = [];
+
+    public function init(): void
+    {
+        parent::init();
+
+        if ($this->cookieName === '' || $this->cookieName === 'tka_cookie_monster') {
+            $this->cookieName = self::defaultCookieName();
+        }
+    }
+
+    /**
+     * Generates a default cookie name from the primary site name (e.g. `wellershoff_cookie`).
+     */
+    public static function defaultCookieName(): string
+    {
+        $siteName = '';
+        try {
+            $primarySite = Craft::$app?->getSites()?->getPrimarySite();
+            $siteName = $primarySite ? (string)$primarySite->getName() : '';
+            if ($siteName === '') {
+                $siteName = (string)Craft::$app?->getSystemName();
+            }
+        } catch (\Throwable) {
+            $siteName = '';
+        }
+
+        $slug = strtolower(trim((string)preg_replace('/[^a-zA-Z0-9]+/', '_', $siteName), '_'));
+        if ($slug === '') {
+            $slug = 'site';
+        }
+
+        return $slug . '_cookie';
+    }
 
     public function defineRules(): array
     {
@@ -338,7 +371,7 @@ class Settings extends Model
                 'category' => 'necessary',
                 'provider' => 'First-Party (Website)',
                 'privacyPolicyUrl' => '',
-                'cookieNames' => ['CRAFT_CSRF_TOKEN', 'CraftSessionId', 'tka_cookie_monster'],
+                'cookieNames' => ['CRAFT_CSRF_TOKEN', 'CraftSessionId', self::defaultCookieName()],
                 'scriptPatterns' => [],
                 'duration' => 'Session / 6 months',
                 'type' => 'http',

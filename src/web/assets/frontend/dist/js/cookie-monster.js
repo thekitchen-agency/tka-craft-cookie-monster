@@ -8,7 +8,7 @@
   'use strict';
 
   const cfg = window.TKACookieMonsterConfig || {
-    cookieName: 'tka_cookie_monster',
+    cookieName: 'site_cookie',
     cookieExpiryDays: 180,
     cookieRejectedExpiryDays: 180,
     cookiePath: '/',

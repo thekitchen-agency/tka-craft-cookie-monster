@@ -39,4 +39,3 @@ World-wide compliant, multi-site, themable Cookie Consent & Privacy Management p
 {{ craft.cookieMonster.triggerButton('Cookie Settings', 'footer-link') }}
 ```
 
-# tka-craft-cookie-monster

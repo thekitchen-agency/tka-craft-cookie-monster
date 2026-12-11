@@ -56,6 +56,13 @@
                 on: cat.defaultEnabled ?? false,
               }) }}
             </div>
+            {% if cat.handle != 'necessary' %}
+              <div style="margin-left: auto; align-self: flex-start;">
+                <button type="button" class="btn small" data-remove-row title="{{ 'Remove Category'|t('tka-cookie-monster') }}">
+                  {{ 'Remove'|t('tka-cookie-monster') }}
+                </button>
+              </div>
+            {% endif %}
           </div>
 
           <details style="margin-top: 10px;" {{ loop.first ? 'open' : '' }}>
@@ -131,6 +138,11 @@
                 placeholder: 'e.g. 2 years / Session',
               }) }}
             </div>
+            <div style="margin-left: auto; align-self: flex-start;">
+              <button type="button" class="btn small" data-remove-row title="{{ 'Remove Service'|t('tka-cookie-monster') }}">
+                {{ 'Remove'|t('tka-cookie-monster') }}
+              </button>
+            </div>
           </div>
 
           <div class="flex flex-nowrap" style="gap: 12px; margin-top: 8px; flex-wrap: wrap;">
@@ -192,9 +204,19 @@
   (function() {
     var catContainer = document.getElementById('cm-categories-container');
     var addCatBtn = document.getElementById('cm-add-category-btn');
+    var nextCatIdx = {{ categories|length }};
+    if (catContainer) {
+      catContainer.addEventListener('click', function(e) {
+        var btn = e.target.closest('[data-remove-row]');
+        if (btn) {
+          var row = btn.closest('[data-category-row]');
+          if (row) row.remove();
+        }
+      });
+    }
     if (addCatBtn && catContainer) {
       addCatBtn.addEventListener('click', function() {
-        var idx = catContainer.querySelectorAll('[data-category-row]').length;
+        var idx = nextCatIdx++;
         var div = document.createElement('div');
         div.className = 'cm-cp-card';
         div.style.background = '#f8fafc';
@@ -205,6 +227,7 @@
           '<div class="field" style="flex:1;"><div class="heading"><label>Google Consent Mode v2 Signals</label></div><div class="input"><input class="text fullwidth" type="text" name="categories[' + idx + '][gcmSignals]" placeholder="analytics_storage"></div></div>' +
           '<div class="field"><div class="heading"><label>Name (EN)</label></div><div class="input"><input class="text fullwidth" type="text" name="categories[' + idx + '][translations][en][name]" placeholder="Custom Category"></div></div>' +
           '<div class="field" style="flex:1;"><div class="heading"><label>Description (EN)</label></div><div class="input"><input class="text fullwidth" type="text" name="categories[' + idx + '][translations][en][description]" placeholder="Category description"></div></div>' +
+          '<div style="margin-left:auto; align-self:flex-start;"><button type="button" class="btn small" data-remove-row>Remove</button></div>' +
           '</div>';
         catContainer.appendChild(div);
       });
@@ -212,9 +235,19 @@
 
     var svcContainer = document.getElementById('cm-services-container');
     var addSvcBtn = document.getElementById('cm-add-service-btn');
+    var nextSvcIdx = {{ services|length }};
+    if (svcContainer) {
+      svcContainer.addEventListener('click', function(e) {
+        var btn = e.target.closest('[data-remove-row]');
+        if (btn) {
+          var row = btn.closest('[data-service-row]');
+          if (row) row.remove();
+        }
+      });
+    }
     if (addSvcBtn && svcContainer) {
       addSvcBtn.addEventListener('click', function() {
-        var idx = svcContainer.querySelectorAll('[data-service-row]').length;
+        var idx = nextSvcIdx++;
         var div = document.createElement('div');
         div.className = 'cm-cp-card';
         div.style.background = '#f8fafc';
@@ -226,6 +259,7 @@
           '<div class="field" style="flex:1;"><div class="heading"><label>Provider Name</label></div><div class="input"><input class="text fullwidth" type="text" name="services[' + idx + '][provider]" placeholder="Provider Inc."></div></div>' +
           '<div class="field" style="flex:1;"><div class="heading"><label>Cookie Names</label></div><div class="input"><input class="text fullwidth" type="text" name="services[' + idx + '][cookieNames]" placeholder="_custom_cookie"></div></div>' +
           '<div class="field" style="flex:1;"><div class="heading"><label>Display Name (EN)</label></div><div class="input"><input class="text fullwidth" type="text" name="services[' + idx + '][translations][en][name]" placeholder="Service Name"></div></div>' +
+          '<div style="margin-left:auto; align-self:flex-start;"><button type="button" class="btn small" data-remove-row>Remove</button></div>' +
           '</div>';
         svcContainer.appendChild(div);
       });
